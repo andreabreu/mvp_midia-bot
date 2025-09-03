@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Player Bot</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Barra de título personalizada -->
+        <div class="title-bar">
+            <div class="title-bar-content">
+                <span class="app-title">Media Player Bot</span>
+                <div class="title-bar-controls">
+                    <button class="title-bar-button minimize" id="minimizeBtn">
+                        <i class="fas fa-window-minimize"></i>
+                    </button>
+                    <button class="title-bar-button close" id="closeBtn">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Container principal -->
+        <div class="main-container">
+            <!-- Sidebar de navegação -->
+            <div class="sidebar">
+                <nav class="nav-menu">
+                    <div class="nav-item" data-view="midia-bot">
+                        <i class="fas fa-robot"></i>
+                        <span>Midia Bot</span>
+                    </div>
+                    <div class="nav-item active" data-view="playback-list">
+                        <i class="fas fa-list"></i>
+                        <span>Playback List</span>
+                    </div>
+                    <div class="nav-item" data-view="letras-bot">
+                        <i class="fas fa-music"></i>
+                        <span>Letras Bot</span>
+                    </div>
+                    <div class="nav-item" data-view="mesa-automation">
+                        <i class="fas fa-sliders-h"></i>
+                        <span>Mesa Automation</span>
+                    </div>
+                    <div class="nav-item" data-view="wpp-msg">
+                        <i class="fas fa-comment"></i>
+                        <span>WPP Msg</span>
+                    </div>
+                    <div class="nav-item" data-view="rotinas-inteligentes">
+                        <i class="fas fa-brain"></i>
+                        <span>Rotinas Inteligentes</span>
+                    </div>
+                    <div class="nav-item" data-view="status">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Status</span>
+                    </div>
+                    <div class="nav-item" data-view="configurar">
+                        <i class="fas fa-cog"></i>
+                        <span>Configurar</span>
+                    </div>
+                </nav>
+            </div>
+
+            <!-- Conteúdo principal -->
+            <div class="content-area">
+                <!-- View: Playback List (padrão) -->
+                <div class="view-content active" id="playback-list-view">
+                    <div class="playback-header">
+                        <h2>Playback 0 - Gospel</h2>
+                        <div class="progress-container">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progressFill"></div>
+                            </div>
+                            <div class="time-display">
+                                <span id="currentTime">00:59</span>
+                                <span>/</span>
+                                <span id="totalTime">02:03</span>
+                            </div>
+                        </div>
+                        <div class="media-controls">
+                            <button class="control-btn" id="prevBtn">
+                                <i class="fas fa-step-backward"></i>
+                            </button>
+                            <button class="control-btn play-btn" id="playBtn">
+                                <i class="fas fa-pause"></i>
+                            </button>
+                            <button class="control-btn" id="nextBtn">
+                                <i class="fas fa-step-forward"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="playback-list">
+                        <div class="list-header">
+                            <h3>Lista de Reprodução</h3>
+                            <button class="add-btn" id="addPlaybackBtn">
+                                <i class="fas fa-plus"></i> Adicionar
+                            </button>
+                        </div>
+                        
+                        <div class="playback-items" id="playbackItems">
+                            <!-- Items serão adicionados dinamicamente -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View: Midia Bot -->
+                <div class="view-content" id="midia-bot-view">
+                    <div class="view-header">
+                        <h2><i class="fas fa-robot"></i> Midia Bot</h2>
+                        <p>Controle centralizado do bot de mídia</p>
+                    </div>
+                    
+                    <div class="bot-controls">
+                        <div class="control-card">
+                            <div class="card-header">
+                                <i class="fas fa-play-circle"></i>
+                                <h3>Controle de Reprodução</h3>
+                            </div>
+                            <div class="card-content">
+                                <div class="bot-status">
+                                    <span class="status-indicator active"></span>
+                                    <span>Bot Ativo</span>
+                                </div>
+                                <div class="bot-actions">
+                                    <button class="btn btn-primary" id="startBotBtn">
+                                        <i class="fas fa-play"></i> Iniciar Bot
+                                    </button>
+                                    <button class="btn btn-secondary" id="stopBotBtn">
+                                        <i class="fas fa-stop"></i> Parar Bot
+                                    </button>
+                                    <button class="btn btn-warning" id="restartBotBtn">
+                                        <i class="fas fa-redo"></i> Reiniciar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="control-card">
+                            <div class="card-header">
+                                <i class="fas fa-cog"></i>
+                                <h3>Configurações do Bot</h3>
+                            </div>
+                            <div class="card-content">
+                                <div class="setting-item">
+                                    <label>Volume Padrão:</label>
+                                    <input type="range" min="0" max="100" value="80" id="defaultVolume">
+                                    <span id="volumeValue">80%</span>
+                                </div>
+                                <div class="setting-item">
+                                    <label>Auto-play:</label>
+                                    <input type="checkbox" id="autoPlay" checked>
+                                </div>
+                                <div class="setting-item">
+                                    <label>Loop Infinito:</label>
+                                    <input type="checkbox" id="infiniteLoop">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="control-card">
+                            <div class="card-header">
+                                <i class="fas fa-chart-line"></i>
+                                <h3>Estatísticas</h3>
+                            </div>
+                            <div class="card-content">
+                                <div class="stat-item">
+                                    <span class="stat-label">Tracks Reproduzidos:</span>
+                                    <span class="stat-value">1,247</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">Tempo Total:</span>
+                                    <span class="stat-value">23h 45m</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">Usuários Ativos:</span>
+                                    <span class="stat-value">156</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View: Letras Bot -->
+                <div class="view-content" id="letras-bot-view">
+                    <div class="view-header">
+                        <h2><i class="fas fa-music"></i> Letras Bot</h2>
+                        <p>Gerenciamento e exibição de letras de músicas</p>
+                    </div>
+
+                    <div class="lyrics-container">
+                        <div class="lyrics-search">
+                            <div class="search-box">
+                                <input type="text" id="lyricsSearch" placeholder="Buscar música ou artista...">
+                                <button class="search-btn">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                            <button class="btn btn-primary" id="addLyricsBtn">
+                                <i class="fas fa-plus"></i> Adicionar Letra
+                            </button>
+                        </div>
+
+                        <div class="lyrics-list">
+                            <div class="lyrics-item">
+                                <div class="lyrics-info">
+                                    <h4>Amazing Grace</h4>
+                                    <p>Artista: John Newton</p>
+                                    <span class="lyrics-preview">Amazing grace, how sweet the sound...</span>
+                                </div>
+                                <div class="lyrics-actions">
+                                    <button class="btn btn-sm btn-primary">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-secondary">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="lyrics-item">
+                                <div class="lyrics-info">
+                                    <h4>How Great Thou Art</h4>
+                                    <p>Artista: Carl Boberg</p>
+                                    <span class="lyrics-preview">O Lord my God, when I in awesome wonder...</span>
+                                </div>
+                                <div class="lyrics-actions">
+                                    <button class="btn btn-sm btn-primary">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-secondary">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="lyrics-item">
+                                <div class="lyrics-info">
+                                    <h4>It Is Well</h4>
+                                    <p>Artista: Horatio Spafford</p>
+                                    <span class="lyrics-preview">When peace like a river attendeth my way...</span>
+                                </div>
+                                <div class="lyrics-actions">
+                                    <button class="btn btn-sm btn-primary">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-secondary">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View: Mesa Automation -->
+                <div class="view-content" id="mesa-automation-view">
+                    <div class="view-header">
+                        <h2><i class="fas fa-sliders-h"></i> Mesa Automation</h2>
+                        <p>Controle automatizado da mesa de som</p>
+                    </div>
+
+                    <div class="mixer-controls">
+                        <div class="mixer-channels">
+                            <div class="channel">
+                                <div class="channel-header">
+                                    <h4>Input 1 - Vocal</h4>
+                                    <span class="channel-status active"></span>
+                                </div>
+                                <div class="channel-fader">
+                                    <input type="range" min="-60" max="12" value="0" orient="vertical" class="vertical-slider">
+                                    <span class="fader-value">0 dB</span>
+                                </div>
+                                <div class="channel-controls">
+                                    <button class="btn btn-sm btn-primary">Mute</button>
+                                    <button class="btn btn-sm btn-secondary">Solo</button>
+                                </div>
+                            </div>
+
+                            <div class="channel">
+                                <div class="channel-header">
+                                    <h4>Input 2 - Guitarra</h4>
+                                    <span class="channel-status active"></span>
+                                </div>
+                                <div class="channel-fader">
+                                    <input type="range" min="-60" max="12" value="-5" orient="vertical" class="vertical-slider">
+                                    <span class="fader-value">-5 dB</span>
+                                </div>
+                                <div class="channel-controls">
+                                    <button class="btn btn-sm btn-primary">Mute</button>
+                                    <button class="btn btn-sm btn-secondary">Solo</button>
+                                </div>
+                            </div>
+
+                            <div class="channel">
+                                <div class="channel-header">
+                                    <h4>Input 3 - Baixo</h4>
+                                    <span class="channel-status active"></span>
+                                </div>
+                                <div class="channel-fader">
+                                    <input type="range" min="-60" max="12" value="-3" orient="vertical" class="vertical-slider">
+                                    <span class="fader-value">-3 dB</span>
+                                </div>
+                                <div class="channel-controls">
+                                    <button class="btn btn-sm btn-primary">Mute</button>
+                                    <button class="btn btn-sm btn-secondary">Solo</button>
+                                </div>
+                            </div>
+
+                            <div class="channel">
+                                <div class="channel-header">
+                                    <h4>Input 4 - Bateria</h4>
+                                    <span class="channel-status active"></span>
+                                </div>
+                                <div class="channel-fader">
+                                    <input type="range" min="-60" max="12" value="-8" orient="vertical" class="vertical-slider">
+                                    <span class="fader-value">-8 dB</span>
+                                </div>
+                                <div class="channel-controls">
+                                    <button class="btn btn-sm btn-primary">Mute</button>
+                                    <button class="btn btn-sm btn-secondary">Solo</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="master-controls">
+                            <div class="master-fader">
+                                <h4>Master</h4>
+                                <input type="range" min="-60" max="12" value="-2" orient="vertical" class="vertical-slider master-slider">
+                                <span class="fader-value">-2 dB</span>
+                            </div>
+                            <div class="master-meters">
+                                <div class="meter">
+                                    <div class="meter-bar">
+                                        <div class="meter-fill" style="height: 75%"></div>
+                                    </div>
+                                    <span>L</span>
+                                </div>
+                                <div class="meter">
+                                    <div class="meter-bar">
+                                        <div class="meter-fill" style="height: 80%"></div>
+                                    </div>
+                                    <span>R</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="automation-presets">
+                        <h3>Presets de Automação</h3>
+                        <div class="preset-grid">
+                            <button class="preset-btn">
+                                <i class="fas fa-church"></i>
+                                <span>Igreja</span>
+                            </button>
+                            <button class="preset-btn">
+                                <i class="fas fa-music"></i>
+                                <span>Show</span>
+                            </button>
+                            <button class="preset-btn">
+                                <i class="fas fa-microphone"></i>
+                                <span>Palestra</span>
+                            </button>
+                            <button class="preset-btn">
+                                <i class="fas fa-video"></i>
+                                <span>Streaming</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View: WPP Msg -->
+                <div class="view-content" id="wpp-msg-view">
+                    <div class="view-header">
+                        <h2><i class="fas fa-comment"></i> WhatsApp Messages</h2>
+                        <p>Gerenciamento de mensagens e automação do WhatsApp</p>
+                    </div>
+
+                    <div class="whatsapp-container">
+                        <div class="connection-status">
+                            <div class="status-card">
+                                <div class="status-header">
+                                    <i class="fas fa-wifi"></i>
+                                    <h4>Status da Conexão</h4>
+                                </div>
+                                <div class="status-content">
+                                    <span class="status-indicator connected"></span>
+                                    <span>Conectado ao WhatsApp</span>
+                                    <button class="btn btn-sm btn-secondary" id="refreshConnection">
+                                        <i class="fas fa-sync"></i> Atualizar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="message-templates">
+                            <h3>Templates de Mensagem</h3>
+                            <div class="template-list">
+                                <div class="template-item">
+                                    <div class="template-content">
+                                        <h4>Boas-vindas</h4>
+                                        <p>Olá! Bem-vindo ao nosso sistema de mídia. Como posso ajudar?</p>
+                                    </div>
+                                    <div class="template-actions">
+                                        <button class="btn btn-sm btn-primary">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-success">
+                                            <i class="fas fa-paper-plane"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="template-item">
+                                    <div class="template-content">
+                                        <h4>Pedido de Música</h4>
+                                        <p>Sua música foi adicionada à fila e será reproduzida em breve!</p>
+                                    </div>
+                                    <div class="template-actions">
+                                        <button class="btn btn-sm btn-primary">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-success">
+                                            <i class="fas fa-paper-plane"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="template-item">
+                                    <div class="template-content">
+                                        <h4>Status da Fila</h4>
+                                        <p>Posição atual na fila: {position}. Tempo estimado: {time}</p>
+                                    </div>
+                                    <div class="template-actions">
+                                        <button class="btn btn-sm btn-primary">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-success">
+                                            <i class="fas fa-paper-plane"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button class="btn btn-primary" id="addTemplateBtn">
+                                <i class="fas fa-plus"></i> Novo Template
+                            </button>
+                        </div>
+
+                        <div class="message-history">
+                            <h3>Histórico de Mensagens</h3>
+                            <div class="history-list">
+                                <div class="history-item">
+                                    <div class="message-info">
+                                        <span class="contact">João Silva</span>
+                                        <span class="time">14:30</span>
+                                    </div>
+                                    <div class="message-content">
+                                        <p>Pode tocar "Amazing Grace"?</p>
+                                    </div>
+                                    <div class="message-status">
+                                        <i class="fas fa-check-double" style="color: #25D366;"></i>
+                                    </div>
+                                </div>
+
+                                <div class="history-item">
+                                    <div class="message-info">
+                                        <span class="contact">Maria Santos</span>
+                                        <span class="time">14:25</span>
+                                    </div>
+                                    <div class="message-content">
+                                        <p>Qual música está tocando agora?</p>
+                                    </div>
+                                    <div class="message-status">
+                                        <i class="fas fa-check-double" style="color: #25D366;"></i>
+                                    </div>
+                                </div>
+
+                                <div class="history-item">
+                                    <div class="message-info">
+                                        <span class="contact">Pedro Costa</span>
+                                        <span class="time">14:20</span>
+                                    </div>
+                                    <div class="message-content">
+                                        <p>Adicionei "How Great Thou Art" na fila</p>
+                                    </div>
+                                    <div class="message-status">
+                                        <i class="fas fa-clock" style="color: #FFA500;"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View: Rotinas Inteligentes -->
+                <div class="view-content" id="rotinas-inteligentes-view">
+                    <div class="view-header">
+                        <h2><i class="fas fa-brain"></i> Rotinas Inteligentes</h2>
+                        <p>Configuração de rotinas automatizadas e inteligentes</p>
+                    </div>
+
+                    <div class="routines-container">
+                        <div class="routines-header">
+                            <button class="btn btn-primary" id="createRoutineBtn">
+                                <i class="fas fa-plus"></i> Nova Rotina
+                            </button>
+                            <div class="routines-filter">
+                                <select id="routineFilter">
+                                    <option value="all">Todas as Rotinas</option>
+                                    <option value="active">Ativas</option>
+                                    <option value="inactive">Inativas</option>
+                                    <option value="scheduled">Agendadas</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="routines-grid">
+                            <div class="routine-card active">
+                                <div class="routine-header">
+                                    <h4><i class="fas fa-sun"></i> Rotina Matinal</h4>
+                                    <span class="routine-status active">Ativa</span>
+                                </div>
+                                <div class="routine-content">
+                                    <p>Executa automaticamente às 8:00 da manhã</p>
+                                    <div class="routine-triggers">
+                                        <span class="trigger">Tempo: 08:00</span>
+                                        <span class="trigger">Dias: Seg-Sex</span>
+                                    </div>
+                                    <div class="routine-actions">
+                                        <span class="action">🎵 Tocar playlist "Manhã"</span>
+                                        <span class="action">📢 Anúncio de boas-vindas</span>
+                                        <span class="action">🔊 Volume: 70%</span>
+                                    </div>
+                                </div>
+                                <div class="routine-controls">
+                                    <button class="btn btn-sm btn-secondary">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-warning">
+                                        <i class="fas fa-pause"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="routine-card active">
+                                <div class="routine-header">
+                                    <h4><i class="fas fa-moon"></i> Rotina Noturna</h4>
+                                    <span class="routine-status active">Ativa</span>
+                                </div>
+                                <div class="routine-content">
+                                    <p>Executa automaticamente às 22:00</p>
+                                    <div class="routine-triggers">
+                                        <span class="trigger">Tempo: 22:00</span>
+                                        <span class="trigger">Dias: Todos</span>
+                                    </div>
+                                    <div class="routine-actions">
+                                        <span class="action">🎵 Tocar playlist "Noite"</span>
+                                        <span class="action">🔊 Volume: 40%</span>
+                                        <span class="action">💤 Modo noturno ativado</span>
+                                    </div>
+                                </div>
+                                <div class="routine-controls">
+                                    <button class="btn btn-sm btn-secondary">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-warning">
+                                        <i class="fas fa-pause"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="routine-card inactive">
+                                <div class="routine-header">
+                                    <h4><i class="fas fa-church"></i> Rotina de Culto</h4>
+                                    <span class="routine-status inactive">Inativa</span>
+                                </div>
+                                <div class="routine-content">
+                                    <p>Executa aos domingos às 9:00</p>
+                                    <div class="routine-triggers">
+                                        <span class="trigger">Tempo: 09:00</span>
+                                        <span class="trigger">Dias: Domingo</span>
+                                    </div>
+                                    <div class="routine-actions">
+                                        <span class="action">🎵 Tocar playlist "Culto"</span>
+                                        <span class="action">📢 Anúncio de início</span>
+                                        <span class="action">🔊 Volume: 85%</span>
+                                    </div>
+                                </div>
+                                <div class="routine-controls">
+                                    <button class="btn btn-sm btn-secondary">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-success">
+                                        <i class="fas fa-play"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="routine-card scheduled">
+                                <div class="routine-header">
+                                    <h4><i class="fas fa-calendar"></i> Evento Especial</h4>
+                                    <span class="routine-status scheduled">Agendada</span>
+                                </div>
+                                <div class="routine-content">
+                                    <p>Executa em 15/12/2024 às 19:00</p>
+                                    <div class="routine-triggers">
+                                        <span class="trigger">Data: 15/12/2024</span>
+                                        <span class="trigger">Tempo: 19:00</span>
+                                    </div>
+                                    <div class="routine-actions">
+                                        <span class="action">🎵 Tocar playlist "Evento"</span>
+                                        <span class="action">🎉 Modo festivo ativado</span>
+                                        <span class="action">🔊 Volume: 90%</span>
+                                    </div>
+                                </div>
+                                <div class="routine-controls">
+                                    <button class="btn btn-sm btn-secondary">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-warning">
+                                        <i class="fas fa-pause"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View: Status -->
+                <div class="view-content" id="status-view">
+                    <div class="view-header">
+                        <h2><i class="fas fa-chart-line"></i> Status do Sistema</h2>
+                        <p>Monitoramento em tempo real do sistema</p>
+                    </div>
+
+                    <div class="status-overview">
+                        <div class="status-card system">
+                            <div class="card-header">
+                                <i class="fas fa-server"></i>
+                                <h4>Sistema</h4>
+                            </div>
+                            <div class="card-content">
+                                <div class="status-item">
+                                    <span class="label">Status:</span>
+                                    <span class="value online">Online</span>
+                                </div>
+                                <div class="status-item">
+                                    <span class="label">Uptime:</span>
+                                    <span class="value">7d 14h 32m</span>
+                                </div>
+                                <div class="status-item">
+                                    <span class="label">Versão:</span>
+                                    <span class="value">1.0.0</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="status-card performance">
+                            <div class="card-header">
+                                <i class="fas fa-tachometer-alt"></i>
+                                <h4>Performance</h4>
+                            </div>
+                            <div class="card-content">
+                                <div class="status-item">
+                                    <span class="label">CPU:</span>
+                                    <span class="value">23%</span>
+                                </div>
+                                <div class="status-item">
+                                    <span class="label">RAM:</span>
+                                    <span class="value">1.2 GB</span>
+                                </div>
+                                <div class="status-item">
+                                    <span class="label">Disco:</span>
+                                    <span class="value">45%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="status-card network">
+                            <div class="card-header">
+                                <i class="fas fa-network-wired"></i>
+                                <h4>Rede</h4>
+                            </div>
+                            <div class="card-content">
+                                <div class="status-item">
+                                    <span class="label">Latência:</span>
+                                    <span class="value">12ms</span>
+                                </div>
+                                <div class="status-item">
+                                    <span class="label">Download:</span>
+                                    <span class="value">45 Mbps</span>
+                                </div>
+                                <div class="status-item">
+                                    <span class="label">Upload:</span>
+                                    <span class="value">12 Mbps</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="status-card audio">
+                            <div class="card-header">
+                                <i class="fas fa-volume-up"></i>
+                                <h4>Áudio</h4>
+                            </div>
+                            <div class="card-content">
+                                <div class="status-item">
+                                    <span class="label">Driver:</span>
+                                    <span class="value">Core Audio</span>
+                                </div>
+                                <div class="status-item">
+                                    <span class="label">Sample Rate:</span>
+                                    <span class="value">44.1 kHz</span>
+                                </div>
+                                <div class="status-item">
+                                    <span class="label">Buffer:</span>
+                                    <span class="value">512</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="real-time-charts">
+                        <div class="chart-container">
+                            <h3>Uso de CPU em Tempo Real</h3>
+                            <div class="chart" id="cpuChart">
+                                <canvas id="cpuCanvas" width="400" height="200"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-container">
+                            <h3>Uso de Memória</h3>
+                            <div class="chart" id="memoryChart">
+                                <canvas id="memoryCanvas" width="400" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="system-logs">
+                        <h3>Logs do Sistema</h3>
+                        <div class="log-container">
+                            <div class="log-entry info">
+                                <span class="timestamp">14:35:22</span>
+                                <span class="level">INFO</span>
+                                <span class="message">Sistema iniciado com sucesso</span>
+                            </div>
+                            <div class="log-entry warning">
+                                <span class="timestamp">14:34:15</span>
+                                <span class="level">WARN</span>
+                                <span class="message">Volume ajustado para 75%</span>
+                            </div>
+                            <div class="log-entry error">
+                                <span class="timestamp">14:33:08</span>
+                                <span class="level">ERROR</span>
+                                <span class="message">Falha ao conectar com YouTube API</span>
+                            </div>
+                            <div class="log-entry info">
+                                <span class="timestamp">14:32:45</span>
+                                <span class="level">INFO</span>
+                                <span class="message">Nova música adicionada à fila</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View: Configurar -->
+                <div class="view-content" id="configurar-view">
+                    <div class="view-header">
+                        <h2><i class="fas fa-cog"></i> Configurações</h2>
+                        <p>Configurações avançadas do sistema</p>
+                    </div>
+
+                    <div class="settings-container">
+                        <div class="settings-nav">
+                            <button class="nav-tab active" data-tab="general">
+                                <i class="fas fa-cog"></i> Geral
+                            </button>
+                            <button class="nav-tab" data-tab="audio">
+                                <i class="fas fa-volume-up"></i> Áudio
+                            </button>
+                            <button class="nav-tab" data-tab="network">
+                                <i class="fas fa-network-wired"></i> Rede
+                            </button>
+                            <button class="nav-tab" data-tab="automation">
+                                <i class="fas fa-robot"></i> Automação
+                            </button>
+                            <button class="nav-tab" data-tab="advanced">
+                                <i class="fas fa-tools"></i> Avançado
+                            </button>
+                        </div>
+
+                        <div class="settings-content">
+                            <!-- Tab: Geral -->
+                            <div class="settings-tab active" id="general-tab">
+                                <div class="setting-group">
+                                    <h4>Configurações Gerais</h4>
+                                    <div class="setting-item">
+                                        <label>Nome da Aplicação:</label>
+                                        <input type="text" value="Media Player Bot" id="appName">
+                                    </div>
+                                    <div class="setting-item">
+                                        <label>Idioma:</label>
+                                        <select id="language">
+                                            <option value="pt-BR">Português (Brasil)</option>
+                                            <option value="en-US">English (US)</option>
+                                            <option value="es-ES">Español</option>
+                                        </select>
+                                    </div>
+                                    <div class="setting-item">
+                                        <label>Tema:</label>
+                                        <select id="theme">
+                                            <option value="light">Claro</option>
+                                            <option value="dark">Escuro</option>
+                                            <option value="auto">Automático</option>
+                                        </select>
+                                    </div>
+                                    <div class="setting-item">
+                                        <label>Iniciar com o Sistema:</label>
+                                        <input type="checkbox" id="startWithSystem" checked>
+                                    </div>
+                                </div>
+
+                                <div class="setting-group">
+                                    <h4>Notificações</h4>
+                                    <div class="setting-item">
+                                        <label>Notificações do Sistema:</label>
+                                        <input type="checkbox" id="systemNotifications" checked>
+                                    </div>
+                                    <div class="setting-item">
+                                        <label>Som de Notificação:</label>
+                                        <input type="checkbox" id="notificationSound" checked>
+                                    </div>
+                                    <div class="setting-item">
+                                        <label>Duração da Notificação:</label>
+                                        <select id="notificationDuration">
+                                            <option value="3000">3 segundos</option>
+                                            <option value="5000">5 segundos</option>
+                                            <option value="10000">10 segundos</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tab: Áudio -->
+                            <div class="settings-tab" id="audio-tab">
+                                <div class="setting-group">
+                                    <h4>Configurações de Áudio</h4>
+                                    <div class="setting-item">
+                                        <label>Dispositivo de Saída:</label>
+                                        <select id="audioOutput">
+                                            <option value="default">Padrão do Sistema</option>
+                                            <option value="speakers">Alto-falantes</option>
+                                            <option value="headphones">Fones de Ouvido</option>
+                                        </select>
+                                    </div>
+                                    <div class="setting-item">
+                                        <label>Sample Rate:</label>
+                                        <select id="sampleRate">
+                                            <option value="44100">44.1 kHz</option>
+                                            <option value="48000">48 kHz</option>
+                                            <option value="96000">96 kHz</option>
+                                        </select>
+                                    </div>
+                                    <div class="setting-item">
+                                        <label>Buffer Size:</label>
+                                        <select id="bufferSize">
+                                            <option value="256">256</option>
+                                            <option value="512" selected>512</option>
+                                            <option value="1024">1024</option>
+                                            <option value="2048">2048</option>
+                                        </select>
+                                    </div>
+                                    <div class="setting-item">
+                                        <label>Volume Padrão:</label>
+                                        <input type="range" min="0" max="100" value="80" id="defaultVolumeSetting">
+                                        <span id="volumeSettingValue">80%</span>
+                                    </div>
+                                </div>
+
+                                <div class="setting-group">
+                                    <h4>Equalizador</h4>
+                                    <div class="eq-controls">
+                                        <div class="eq-band">
+                                            <label>60Hz</label>
+                                            <input type="range" min="-12" max="12" value="0" orient="vertical" class="eq-slider">
+                                        </div>
+                                        <div class="eq-band">
+                                            <label>170Hz</label>
+                                            <input type="range" min="-12" max="12" value="0" orient="vertical" class="eq-slider">
+                                        </div>
+                                        <div class="eq-band">
+                                            <label>310Hz</label>
+                                            <input type="range" min="-12" max="12" value="0" orient="vertical" class="eq-slider">
+                                        </div>
+                                        <div class="eq-band">
+                                            <label>600Hz</label>
+                                            <input type="range" min="-12" max="12" value="0" orient="vertical" class="eq-slider">
+                                        </div>
+                                        <div class="eq-band">
+                                            <label>1kHz</label>
+                                            <input type="range" min="-12" max="12" value="0" orient="vertical" class="eq-slider">
+                                        </div>
+                                        <div class="eq-band">
+                                            <label>3kHz</label>
+                                            <input type="range" min="-12" max="12" value="0" orient="vertical" class="eq-slider">
+                                        </div>
+                                        <div class="eq-band">
+                                            <label>6kHz</label>
+                                            <input type="range" min="-12" max="12" value="0" orient="vertical" class="eq-slider">
+                                        </div>
+                                        <div class="eq-band">
+                                            <label>12kHz</label>
+                                            <input type="range" min="-12" max="12" value="0" orient="vertical" class="eq-slider">
+                                        </div>
+                                        <div class="eq-band">
+                                            <label>14kHz</label>
+                                            <input type="range" min="-12" max="12" value="0" orient="vertical" class="eq-slider">
+                                        </div>
+                                        <div class="eq-band">
+                                            <label>16kHz</label>
+                                            <input type="range" min="-12" max="12" value="0" orient="vertical" class="eq-slider">
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-secondary" id="resetEQ">
+                                        <i class="fas fa-undo"></i> Resetar EQ
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Tab: Rede -->
+                            <div class="settings-tab" id="network-tab">
+                                <div class="setting-group">
+                                    <h4>Configurações de Rede</h4>
+                                    <div class="setting-item">
+                                        <label>Proxy:</label>
+                                        <input type="text" placeholder="http://proxy:porta" id="proxyUrl">
+                                    </div>
+                                    <div class="setting-item">
+                                        <label>Timeout de Conexão:</label>
+                                        <select id="connectionTimeout">
+                                            <option value="5000">5 segundos</option>
+                                            <option value="10000" selected>10 segundos</option>
+                                            <option value="30000">30 segundos</option>
+                                        </select>
+                                    </div>
+                                    <div class="setting-item">
+                                        <label>Retry Automático:</label>
+                                        <input type="checkbox" id="autoRetry" checked>
+                                    </div>
+                                    <div class="setting-item">
+                                        <label>Máximo de Tentativas:</label>
+                                        <select id="maxRetries">
+                                            <option value="3">3</option>
+                                            <option value="5" selected>5</option>
+                                            <option value="10">10</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="setting-group">
+                                    <h4>APIs Externas</h4>
+                                    <div class="setting-item">
+                                        <label>YouTube API Key:</label>
+                                        <input type="password" placeholder="Sua chave da API" id="youtubeApiKey">
+                                    </div>
+                                    <div class="setting-item">
+                                        <label>WhatsApp API Key:</label>
+                                        <input type="password" placeholder="Sua chave da API" id="whatsappApiKey">
+                                    </div>
+                                    <div class="setting-item">
+                                        <label>Servidor de Mídia:</label>
+                                        <input type="text" placeholder="http://servidor:porta" id="mediaServer">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tab: Automação -->
+                            <div class="settings-tab" id="automation-tab">
+                                <div class="setting-group">
+                                    <h4>Configurações de Automação</h4>
+                                    <div class="setting-item">
+                                        <label>Automação Ativa:</label>
+                                        <input type="checkbox" id="automationEnabled" checked>
+                                    </div>
+                                    <div class="setting-item">
+                                        <label>Intervalo de Verificação:</label>
+                                        <select id="checkInterval">
+                                            <option value="1000">1 segundo</option>
+                                            <option value="5000" selected>5 segundos</option>
+                                            <option value="10000">10 segundos</option>
+                                        </select>
+                                    </div>
+                                    <div class="setting-item">
+                                        <label>Log de Automação:</label>
+                                        <input type="checkbox" id="automationLogging" checked>
+                                    </div>
+                                    <div class="setting-item">
+                                        <label>Backup Automático:</label>
+                                        <input type="checkbox" id="autoBackup" checked>
+                                    </div>
+                                </div>
+
+                                <div class="setting-group">
+                                    <h4>Triggers de Automação</h4>
+                                    <div class="setting-item">
+                                        <label>Detecção de Presença:</label>
+                                        <input type="checkbox" id="presenceDetection">
+                                    </div>
+                                    <div class="setting-item">
+                                        <label>Controle por Voz:</label>
+                                        <input type="checkbox" id="voiceControl">
+                                    </div>
+                                    <div class="setting-item">
+                                        <label>Integração IoT:</label>
+                                        <input type="checkbox" id="iotIntegration">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tab: Avançado -->
+                            <div class="settings-tab" id="advanced-tab">
+                                <div class="setting-group">
+                                    <h4>Configurações Avançadas</h4>
+                                    <div class="setting-item">
+                                        <label>Modo Debug:</label>
+                                        <input type="checkbox" id="debugMode">
+                                    </div>
+                                    <div class="setting-item">
+                                        <label>Log Level:</label>
+                                        <select id="logLevel">
+                                            <option value="error">Erro</option>
+                                            <option value="warn">Aviso</option>
+                                            <option value="info" selected>Info</option>
+                                            <option value="debug">Debug</option>
+                                        </select>
+                                    </div>
+                                    <div class="setting-item">
+                                        <label>Backup Manual:</label>
+                                        <button class="btn btn-secondary" id="manualBackup">
+                                            <i class="fas fa-download"></i> Fazer Backup
+                                        </button>
+                                    </div>
+                                    <div class="setting-item">
+                                        <label>Restaurar Backup:</label>
+                                        <button class="btn btn-warning" id="restoreBackup">
+                                            <i class="fas fa-upload"></i> Restaurar
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="setting-group">
+                                    <h4>Manutenção</h4>
+                                    <div class="setting-item">
+                                        <label>Limpar Cache:</label>
+                                        <button class="btn btn-secondary" id="clearCache">
+                                            <i class="fas fa-broom"></i> Limpar
+                                        </button>
+                                    </div>
+                                    <div class="setting-item">
+                                        <label>Verificar Atualizações:</label>
+                                        <button class="btn btn-primary" id="checkUpdates">
+                                            <i class="fas fa-sync"></i> Verificar
+                                        </button>
+                                    </div>
+                                    <div class="setting-item">
+                                        <label>Reiniciar Sistema:</label>
+                                        <button class="btn btn-danger" id="restartSystem">
+                                            <i class="fas fa-power-off"></i> Reiniciar
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="settings-actions">
+                            <button class="btn btn-secondary" id="resetSettings">
+                                <i class="fas fa-undo"></i> Resetar
+                            </button>
+                            <button class="btn btn-primary" id="saveSettings">
+                                <i class="fas fa-save"></i> Salvar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para adicionar novo playback -->
+    <div class="modal" id="addPlaybackModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Adicionar Novo Playback</h3>
+                <button class="close-modal" id="closeModalBtn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="playbackTitle">Título:</label>
+                    <input type="text" id="playbackTitle" placeholder="Ex: Playback 1 - Nome">
+                </div>
+                <div class="form-group">
+                    <label for="playbackUrl">URL do YouTube:</label>
+                    <input type="url" id="playbackUrl" placeholder="https://www.youtube.com/watch?v=...">
+                </div>
+                <div class="form-group">
+                    <label for="playbackUser">Usuário:</label>
+                    <input type="text" id="playbackUser" placeholder="user1">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelBtn">Cancelar</button>
+                <button class="btn btn-primary" id="saveBtn">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="renderer.js"></script>
+</body>
+</html>
